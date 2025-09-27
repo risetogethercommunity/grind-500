@@ -1,11 +1,11 @@
 # leader/accounts/views.py
 
-from django.shortcuts import render, redirect # Added redirect
+from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
-from django.utils import timezone             # Added timezone
-from django.contrib import messages           # Added messages
-from django.views.generic import CreateView, DetailView, UpdateView, DeleteView # Added DeleteView
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin    # Added UserPassesTestMixin
+from django.utils import timezone
+from django.contrib import messages
+from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import (
     LoginView, LogoutView, PasswordChangeView,
     PasswordResetView, PasswordResetDoneView,
@@ -13,7 +13,12 @@ from django.contrib.auth.views import (
 )
 from .forms import CustomUserCreationForm, CustomUserChangeForm, EmailAuthenticationForm, PostForm
 from .models import CustomUser, Post
-from dsa.services import calculate_points_for_post, get_user_ranks_and_leaderboard
+from dsa.services import (
+    calculate_points_for_post, 
+    get_user_ranks_and_leaderboard,
+    handle_post_update,
+    handle_post_delete
+)
 
 # --- Helper Function for Language Detection ---
 def detect_language(code):
@@ -25,7 +30,7 @@ def detect_language(code):
     if any(kw in code for kw in python_keywords): return 'PYTHON'
     return 'PYTHON'
 
-# --- Auth Views ---
+# --- Auth Views (Unchanged) ---
 class SignUpView(CreateView):
     form_class = CustomUserCreationForm
     success_url = reverse_lazy('login')
@@ -43,7 +48,7 @@ class CustomLogoutView(LogoutView):
 # --- Profile and Post Views ---
 class ProfileView(LoginRequiredMixin, DetailView):
     model = CustomUser
-    template_name = 'profile.html' # CORRECTED from profile.html to user.html
+    template_name = 'profile.html'
 
     def get_object(self):
         return self.request.user
@@ -67,6 +72,7 @@ class ProfileEditView(LoginRequiredMixin, UpdateView):
     def get_object(self):
         return self.request.user
 
+# --- CORRECTED CreatePostView ---
 class CreatePostView(LoginRequiredMixin, CreateView):
     model = Post
     form_class = PostForm
@@ -81,19 +87,30 @@ class CreatePostView(LoginRequiredMixin, CreateView):
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
-        post = form.save(commit=False)
-        post.author = self.request.user
-        code = form.cleaned_data['code_snippet']
-        post.language = detect_language(code)
-        post.save()
-        calculate_points_for_post(self.request.user, post)
-        return super().form_valid(form)
+        # Assign the author and language BEFORE the main save
+        form.instance.author = self.request.user
+        form.instance.language = detect_language(form.cleaned_data['code_snippet'])
+        
+        # Now, call the parent's form_valid. This will save the object
+        # and return the correct HttpResponseRedirect.
+        response = super().form_valid(form)
+        
+        # After the super call, the new post is available as `self.object`
+        # Now we can safely call our point calculation service.
+        calculate_points_for_post(self.request.user, self.object)
+        
+        return response
 
 class PostUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Post
     form_class = PostForm
     template_name = 'post_edit.html'
     success_url = reverse_lazy('profile')
+
+    def form_valid(self, form):
+        post = form.save(commit=False)
+        handle_post_update(self.request.user, post)
+        return redirect(self.get_success_url())
 
     def test_func(self):
         post = self.get_object()
@@ -104,11 +121,17 @@ class PostDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     template_name = 'post_confirm_delete.html'
     success_url = reverse_lazy('profile')
     
+    def form_valid(self, form):
+        post = self.get_object()
+        handle_post_delete(self.request.user, post)
+        messages.success(self.request, f"Successfully deleted the post titled '{post.title}'.")
+        return super().form_valid(form)
+        
     def test_func(self):
         post = self.get_object()
         return self.request.user == post.author
 
-# --- Password Management Views ---
+# --- Password Management Views (Unchanged) ---
 class CustomPasswordChangeView(LoginRequiredMixin, PasswordChangeView):
     template_name = 'password_change.html'
     success_url = reverse_lazy('profile')

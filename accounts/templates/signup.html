@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up</title>
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/9da37a3f78.js" crossorigin="anonymous"></script></head>
+</head>
+<body>
+    <div class="tablet-container">
+        <main class="main-content">
+            <div class="auth-container">
+                <h1>Create Account</h1>
+                <p class="auth-subtitle">Join our community of coders and designers.</p>
+                <form class="auth-form" method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Manually render fields to match UI -->
+                    {% for field in form %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            <div class="input-with-icon">
+                                <i class="fas 
+                                    {% if field.name == 'first_name' or field.name == 'last_name' %}fa-user{% endif %}
+                                    {% if field.name == 'email' %}fa-envelope{% endif %}
+                                    {% if 'password' in field.name %}fa-lock{% endif %}
+                                "></i>
+                                {{ field }}
+                            </div>
+                            {% if field.errors %}
+                                <div class="field-errors" style="color: #ff5555; font-size: 12px; margin-top: 5px;">{{ field.errors.as_text }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="auth-btn">Create Account</button>
+                </form>
+                <div class="auth-switch">
+                    <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

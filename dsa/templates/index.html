@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexrise Leaderboard</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://kit.fontawesome.com/9da37a3f78.js" crossorigin="anonymous"></script></head>
+
+</head>
+<body>
+    <div class="container">
+        <header class="navbar">
+            <div class="logo">
+                <img src="{% static 'images/rt.png' %}" alt="Nexrise Logo" style="height: 40px;">
+                <span>Grind 500</span>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active"><a href="{% url 'dsa:leaderboard' %}">Leaderboard</a></li>
+                    <li><a href="#">Reward</a></li>
+                </ul>
+            </nav>
+            <div class="user-actions">
+                <i class="fas fa-bell"></i>
+                <!-- Link to the user's profile page -->
+                <a href="{% url 'profile' %}">
+                    <img src="{{ user.profile_picture.url }}" alt="User Avatar" class="user-avatar">
+                </a>
+            </div>
+        </header>
+
+        <main class="leaderboard-content">
+            <div class="tabs">
+                <button class="tab-button active">Overall</button>
+                <!-- Daily, Weekly, Monthly can be implemented later with more logic -->
+                <button class="tab-button">Daily</button>
+                <button class="tab-button">Weekly</button>
+                <button class="tab-button">Monthly</button>
+            </div>
+
+            <div class="top-players">
+                {% with top_users|slice:":3" as players %}
+                    {% if players|length >= 2 %}
+                    <!-- The #2 Player Card -->
+                    <div class="player-card">
+                        <img src="{{ players.1.user.profile_picture.url }}" alt="{{ players.1.user.get_full_name }}" class="player-avatar">
+                        <h3>{{ players.1.user.get_full_name|default:players.1.user.email }}</h3>
+                        <div class="points"><i class="fas fa-trophy"></i><span>Top 3</span></div>
+                        <div class="prize">
+                            <i class="fas fa-diamond"></i>
+                            <span>{{ players.1.total_points }}</span>
+                            <p>Total Points</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if players|length >= 1 %}
+                    <!-- The #1 Player Card (Main) -->
+                    <div class="player-card main-player">
+                        <img src="{{ players.0.user.profile_picture.url }}" alt="{{ players.0.user.get_full_name }}" class="player-avatar">
+                        <h3>{{ players.0.user.get_full_name|default:players.0.user.email }}</h3>
+                        <div class="points"><i class="fas fa-trophy"></i><span>Top Rank</span></div>
+                        <div class="prize">
+                            <i class="fas fa-diamond"></i>
+                            <span>{{ players.0.total_points }}</span>
+                            <p>Total Points</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if players|length >= 3 %}
+                    <!-- The #3 Player Card -->
+                    <div class="player-card">
+                        <img src="{{ players.2.user.profile_picture.url }}" alt="{{ players.2.user.get_full_name }}" class="player-avatar">
+                        <h3>{{ players.2.user.get_full_name|default:players.2.user.email }}</h3>
+                        <div class="points"><i class="fas fa-trophy"></i><span>Top 3</span></div>
+                        <div class="prize">
+                            <i class="fas fa-diamond"></i>
+                            <span>{{ players.2.total_points }}</span>
+                            <p>Total Points</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <div class="user-stats">
+              You are ranked {{ current_user_rank }} out of <span>{{ total_user_count }} users</span>
+            </div>
+
+            <table class="leaderboard-table">
+                <thead>
+                    <tr class="menu-item">
+                        <th>Rank</th>
+                        <th>User name</th>
+                        <th>Total Points</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in other_users %}
+                    <tr class="highlight">
+                        <td>{{ forloop.counter|add:3 }}</td> <!-- Start rank from 4 -->
+                        <td>
+                            <img src="{{ player.user.profile_picture.url }}" alt="{{ player.user.get_full_name }}" class="table-avatar">
+                            <div class="user-info">
+                                <span class="username">{{ player.user.get_full_name|default:player.user.email }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <i class="fas fa-diamond"></i>
+                            <span>{{ player.total_points }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </main>
+    </div>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

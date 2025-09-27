@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirm Delete</title>
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <script src="https://kit.fontawesome.com/9da37a3f78.js" crossorigin="anonymous"></script></head>
+
+</head>
+<body>
+<div class="tablet-container">
+    <main class="main-content">
+        <header class="edit-profile-header">
+            <h1>Confirm Deletion</h1>
+        </header>
+        <section class="edit-profile-section">
+            <form method="post">
+                {% csrf_token %}
+                <p style="text-align: center; font-size: 1.1rem; margin-bottom: 30px;">
+                    Are you sure you want to delete the post titled "{{ object.title }}"?
+                </p>
+                <div class="form-actions">
+                    <a href="{% url 'profile' %}" class="cancel-btn">Cancel</a>
+                    <button type="submit" class="save-btn" style="background-color: #e53e3e;">Yes, Delete</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

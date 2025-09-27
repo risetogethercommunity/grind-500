@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user.get_full_name|default:user.email }} - Coder Profile</title>
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/9da37a3f78.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="tablet-container">
+        <main class="main-content">
+            <header class="profile-header">
+                <div class="cover">
+                    {% if user.cover_photo %}
+                        <img src="{{ user.cover_photo.url }}" alt="Cover Image">
+                    {% endif %}
+                </div>
+                <div class="profile-info">
+                    <div class="profile-details">
+                        <img src="{{ user.profile_picture.url }}" alt="{{ user.email }}" class="profile-pic">
+                        <div class="profile-text">
+                            <h1>{{ user.get_full_name|default:user.email }}</h1>
+                            <p>{{ user.bio|default:"No bio yet." }}</p>
+                            <!-- Primary action buttons -->
+                            <div class="profile-buttons">
+                                <button class="post-btn" id="post-btn">Post Now</button>
+                                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="logout-btn">Logout</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- CORRECTED STATS & SECONDARY ACTIONS SECTION -->
+                    <div class="profile-stats">
+                         <div class="stats">
+                            <div class="stat"><span>M Rank</span><strong>{{ monthly_rank }}</strong></div>
+                            <div class="stat"><span>W Rank</span><strong>{{ weekly_rank }}</strong></div>
+                            <div class="stat"><span>D Rank</span><strong>{{ daily_rank }}</strong></div>
+                        </div>
+                        <!-- Secondary action buttons -->
+                        <div class="profile-buttons">
+                            <a href="{% url 'dsa:leaderboard' %}" class="edit-profile-btn">Back Home</a>
+                            <a href="{% url 'edit_profile' %}" class="edit-profile-btn">Edit Profile</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-nav">
+                    <a href="#" class="nav-tab active" data-tab="problems">Problems <sup>{{ posts.count }}</sup></a>
+                    <a href="#" class="nav-tab" data-tab="leaderboard">Leaderboard</a>
+                </div>
+            </header>
+
+            <section id="problems" class="tab-content active">
+                <div class="portfolio-grid">
+                    {% for post in posts %}
+                    <div class="project-card code-card">
+                        <div class="post-options">
+                            <button class="options-btn"><i class="fa-solid fa-ellipsis-v"></i></button>
+                            <div class="options-dropdown">
+                                <a href="{% url 'edit_post' post.pk %}">Edit Post</a>
+                                <a href="{% url 'delete_post' post.pk %}" class="delete-option">Delete Post</a>
+                            </div>
+                        </div>
+                        <div class="project-info">
+                            <h3>{{ post.title }}</h3>
+                            <span>{{ post.get_difficulty_display }} || {{ post.get_time_complexity_display }}</span>
+                        </div>
+                        <div class="code-editor">
+                            <div class="code-editor-content"><pre><code>{{ post.code_snippet }}</code></pre></div>
+                        </div>
+                        <div class="project-stats">
+                            <div class="stat-item points-stat">
+                                <i class="fas fa-star"></i>
+                                <span>{{ post.points_earned }} Points</span>
+                            </div>
+                            <div class="stat-item language-stat">
+                                {% if post.language == 'PYTHON' %}
+                                    <i class="fab fa-python"></i>
+                                {% elif post.language == 'JAVA' %}
+                                    <i class="fab fa-java"></i>
+                                {% elif post.language == 'CPP' %}
+                                    <i class="fab fa-cuttlefish"></i>
+                                {% endif %}
+                                <span>{{ post.get_language_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p style="color: var(--text-secondary);">No posts yet. Click "Post Now" to share your first code snippet!</p>
+                    {% endfor %}
+                </div>
+            </section>
+            
+            <section id="leaderboard" class="tab-content">
+                <ul class="leaderboard-list">
+                    {% for entry in leaderboard_data %}
+                    <li class="leaderboard-item {% if entry.user == user %}self{% endif %}">
+                        <span class="rank">{{ forloop.counter }}</span>
+                        <img src="{{ entry.user.profile_picture.url }}" alt="User" class="leaderboard-avatar">
+                        <span class="name">{{ entry.user.get_full_name|default:entry.user.email }} {% if entry.user == user %}(You){% endif %}</span>
+                        <span class="score">{{ entry.total_points }} pts</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <!-- Post Modal -->
+    <div id="post-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="close-modal-btn" class="close-btn">&times;</button>
+            <h2>Create a New Post</h2>
+            <form id="post-form" action="{% url 'create_post' %}" method="post">
+                {% csrf_token %}
+                <div class="form-group">{{ post_form.title.label_tag }} {{ post_form.title }}</div>
+                <div class="form-group">{{ post_form.code_snippet.label_tag }} {{ post_form.code_snippet }}</div>
+                <div class="form-group"><label for="id_difficulty">Difficulty</label>{{ post_form.difficulty }}</div>
+                <div class="form-group">{{ post_form.time_complexity.label_tag }} {{ post_form.time_complexity }}</div>
+                <button type="submit" class="submit-post-btn">Post Problem</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="{% static 'js/profile.js' %}"></script>
+</body>
+</html>

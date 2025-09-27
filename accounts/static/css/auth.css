@@ -1,0 +1,210 @@
+/* === THEME AND FONT DEFINITIONS === */
+:root {
+    --primary-font: 'Inter', sans-serif;
+    --code-font: 'Fira Code', monospace;
+    --background-color: #1a1b26; /* Dark IDE background */
+    --surface-color: #24283b;   /* Slightly lighter surfaces */
+    --primary-accent: #bb9af7;  /* Violet accent */
+    --secondary-accent: #7dcfff;/* Blue accent */
+    --text-primary: #c0caf5;    /* Main text color */
+    --text-secondary: #a9b1d6;  /* Lighter text */
+    --border-color: #414868;
+    --shadow-color: rgba(0, 0, 0, 0.4);
+}
+
+/* === GENERAL STYLES === */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: var(--primary-font);
+    background-color: var(--background-color);
+    color: var(--text-primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+}
+
+.tablet-container {
+    width: 100%;
+    max-width: 1280px;
+    height: 90vh;
+    max-height: 840px;
+    background-color: var(--surface-color);
+    border-radius: 20px;
+    box-shadow: 0 10px 40px var(--shadow-color);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.main-content {
+    flex-grow: 1;
+    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* === AUTHENTICATION FORM STYLES === */
+.auth-container {
+    width: 100%;
+    max-width: 450px;
+    background-color: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 40px;
+}
+
+.auth-container h1 {
+    text-align: center;
+    font-size: 28px;
+    color: var(--text-primary);
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: var(--text-secondary);
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+.auth-form .form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: var(--background-color);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: var(--primary-font);
+    -webkit-appearance: none; /* Removes default browser styling */
+    -moz-appearance: none;
+    appearance: none;
+    /* Custom arrow icon */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23a9b1d6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1em;
+}
+
+/* Styling for when the dropdown is focused */
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary-accent);
+    box-shadow: 0 0 0 3px rgba(187, 154, 247, 0.3);
+}
+
+.input-with-icon {
+    position: relative;
+}
+
+.input-with-icon i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
+}
+
+.input-with-icon input {
+    width: 100%;
+    padding: 12px 12px 12px 45px; /* Left padding for icon */
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-color);
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-with-icon input:focus {
+    outline: none;
+    border-color: var(--primary-accent);
+    box-shadow: 0 0 0 3px rgba(187, 154, 247, 0.3);
+}
+
+.input-with-icon input:focus + i {
+    color: var(--primary-accent);
+}
+
+.form-options {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.forgot-password {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+.forgot-password:hover {
+    color: var(--primary-accent);
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    background-color: var(--primary-accent);
+    color: var(--background-color);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.auth-btn:hover {
+    filter: brightness(1.1);
+}
+
+.auth-switch {
+    margin-top: 30px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.auth-switch a {
+    color: var(--primary-accent);
+    font-weight: 500;
+    text-decoration: none;
+    transition: filter 0.2s ease;
+}
+.auth-switch a:hover {
+    text-decoration: underline;
+    filter: brightness(1.1);
+}
+
+/* === MOBILE RESPONSIVENESS === */
+@media (max-width: 768px) {
+    body { padding: 0; }
+    .tablet-container { height: 100vh; max-height: none; border-radius: 0; }
+    .auth-container {
+        padding: 30px;
+        border: none;
+        background-color: transparent;
+        box-shadow: none;
+    }
+}
